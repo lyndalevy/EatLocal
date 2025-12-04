@@ -93,7 +93,7 @@ function renderPopupContent(restaurant, placeData) {
     // Smart photo layout based on aspect ratios
     let photoHTML = '';
     if (photos.length === 0) {
-        photoHTML = `<div class="popup-no-image">🍽️</div>`;
+        photoHTML = `<div class="popup-no-image">${renderIcon('question-mark', 'no-image-icon')}</div>`;
     } else if (photos.length === 1) {
         photoHTML = `<img src="${photos[0].url}" alt="${restaurant.name}" class="popup-image single">`;
     } else if (photos.length === 2) {
@@ -138,7 +138,7 @@ function renderPopupContent(restaurant, placeData) {
         if (isOpen !== null) {
             statusHTML = `
                 <div class="popup-status ${isOpen ? 'open' : 'closed'}">
-                    ${isOpen ? '🟢 Open Now' : '🔴 Closed'}
+                    ${isOpen ? renderIcon('open', 'status-icon') + ' Open Now' : renderIcon('closed', 'status-icon') + ' Closed'}
                 </div>
             `;
         }
@@ -148,7 +148,7 @@ function renderPopupContent(restaurant, placeData) {
     const hours = placeData ? getOpeningHours(placeData) : null;
     const hoursHTML = hours ? `
         <div class="popup-info-item">
-            <div class="popup-info-icon">🕒</div>
+            <div class="popup-info-icon">${renderIcon('clock')}</div>
             <div class="popup-info-text">
                 <h4>Hours</h4>
                 <ul class="popup-hours-list">
@@ -161,7 +161,7 @@ function renderPopupContent(restaurant, placeData) {
     // Get phone
     const phoneHTML = placeData && placeData.formatted_phone_number ? `
         <div class="popup-info-item">
-            <div class="popup-info-icon">📞</div>
+            <div class="popup-info-icon">${renderIcon('phone')}</div>
             <div class="popup-info-text">
                 <h4>Phone</h4>
                 <p><a href="tel:${placeData.formatted_phone_number}">${placeData.formatted_phone_number}</a></p>
@@ -172,7 +172,7 @@ function renderPopupContent(restaurant, placeData) {
     // Get rating
     const ratingHTML = placeData && placeData.rating ? `
         <div class="popup-rating">
-            <span class="popup-stars">${'⭐'.repeat(Math.round(placeData.rating))}</span>
+            <span class="popup-stars">${generateStarRating(placeData.rating)}</span>
             <span class="popup-rating-text">${placeData.rating} (${placeData.user_ratings_total || 0} reviews)</span>
         </div>
     ` : '';
@@ -191,14 +191,7 @@ function renderPopupContent(restaurant, placeData) {
         `<span class="badge badge-time">${capitalize(time)}</span>`
     ).join('');
 
-    // Type icons mapping
-    const typeIcons = {
-        'meat': '🍗',
-        'dairy': '🍕',
-        'parve': '🥕',
-        'not-kosher-dairy': '🍕'
-    };
-    const typeIcon = typeIcons[restaurant.type] || '';
+    const typeIcon = getTypeIcon(restaurant.type);
     const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
 
     overlay.innerHTML = `
@@ -230,7 +223,7 @@ function renderPopupContent(restaurant, placeData) {
                 <div class="popup-info-grid">
                     <!-- Address -->
                     <div class="popup-info-item">
-                        <div class="popup-info-icon">📍</div>
+                        <div class="popup-info-icon">${renderIcon('pin')}</div>
                         <div class="popup-info-text">
                             <h4>Address</h4>
                             <p>${restaurant.address || 'Address not available'}</p>
@@ -244,34 +237,32 @@ function renderPopupContent(restaurant, placeData) {
                 <!-- Action Buttons -->
                 <div class="popup-actions">
                     <a href="${googleMapsUrl}" target="_blank" class="popup-action-btn primary">
-                        📍 View on Google Maps
+                        ${renderIcon('pin', 'btn-icon')} View on Google Maps
                     </a>
 
                     ${website ? `
                         <a href="${website}" target="_blank" class="popup-action-btn secondary">
-                            🌐 Visit Website
+                            ${renderIcon('globe', 'btn-icon')} Visit Website
                         </a>
                     ` : ''}
 
                     ${menuUrl ? `
                         <a href="${menuUrl}" target="_blank" class="popup-action-btn tertiary">
-                            📄 View Menu
+                            ${renderIcon('file', 'btn-icon')} View Menu
                         </a>
                     ` : ''}
 
-                    ${orderUrl ? `
-                        <a href="${orderUrl}"
-                           target="_blank"
-                           class="popup-action-btn order ${isOpen === false ? 'disabled' : ''}"
-                           ${isOpen === false ? 'onclick="event.preventDefault(); alert(\'Restaurant is currently closed\'); return false;"' : ''}>
-                            🛒 Order Online ${isOpen === false ? '(Closed)' : ''}
-                        </a>
-                    ` : ''}
+                    <a href="${orderUrl || website || googleMapsUrl}"
+                       target="_blank"
+                       class="popup-action-btn order ${isOpen === false ? 'disabled' : ''}"
+                       ${isOpen === false ? 'onclick="event.preventDefault(); alert(\'Restaurant is currently closed\'); return false;"' : ''}>
+                        ${renderIcon('globe', 'btn-icon')} Order Online ${isOpen === false ? '(Closed)' : ''}
+                    </a>
                 </div>
 
                 ${!placeData ? `
                     <p style="text-align: center; color: #30302f; margin-top: 1rem; font-size: 0.9rem;">
-                        ℹ️ Some information may be limited. Visit Google Maps for more details.
+                        ${renderIcon('info', 'info-icon')} Some information may be limited. Visit Google Maps for more details.
                     </p>
                 ` : ''}
             </div>

@@ -11,27 +11,69 @@ Handles:
 
 let placesService = null;
 let map = null;
+let initAttempts = 0;
+const MAX_INIT_ATTEMPTS = 3;
 
 // Initialize Google Places API
 function initGooglePlaces() {
-    // Create a hidden map div for Places Service
-    const mapDiv = document.createElement('div');
-    mapDiv.id = 'google-map-hidden';
-    mapDiv.style.display = 'none';
-    document.body.appendChild(mapDiv);
+    try {
+        initAttempts++;
 
-    // Initialize map and places service
-    map = new google.maps.Map(mapDiv, {
-        center: { lat: 40.7128, lng: -74.0060 }, // New York coordinates
-        zoom: 13
+        // Create a hidden map div for Places Service (if not already created)
+        let mapDiv = document.getElementById('google-map-hidden');
+        if (!mapDiv) {
+            mapDiv = document.createElement('div');
+            mapDiv.id = 'google-map-hidden';
+            mapDiv.style.display = 'none';
+            document.body.appendChild(mapDiv);
+        }
+
+        // Initialize map and places service
+        map = new google.maps.Map(mapDiv, {
+            center: { lat: 40.7128, lng: -74.0060 }, // New York coordinates
+            zoom: 13
+        });
+
+        placesService = new google.maps.places.PlacesService(map);
+        console.log('Google Places API initialized successfully');
+    } catch (error) {
+        console.error('Error initializing Google Places:', error);
+
+        // Retry initialization
+        if (initAttempts < MAX_INIT_ATTEMPTS) {
+            console.log(`Retrying initialization (attempt ${initAttempts + 1}/${MAX_INIT_ATTEMPTS})...`);
+            setTimeout(initGooglePlaces, 1000);
+        }
+    }
+}
+
+// Ensure Places Service is initialized
+function ensurePlacesServiceReady() {
+    return new Promise((resolve, reject) => {
+        if (placesService) {
+            resolve();
+            return;
+        }
+
+        // Wait for service to be ready
+        let attempts = 0;
+        const checkInterval = setInterval(() => {
+            attempts++;
+            if (placesService) {
+                clearInterval(checkInterval);
+                resolve();
+            } else if (attempts > 30) { // Wait up to 3 seconds
+                clearInterval(checkInterval);
+                reject(new Error('Places service not ready'));
+            }
+        }, 100);
     });
-
-    placesService = new google.maps.places.PlacesService(map);
-    console.log('Google Places API initialized');
 }
 
 // Find a place by name and address
-function findPlace(restaurantName, address) {
+async function findPlace(restaurantName, address) {
+    await ensurePlacesServiceReady();
+
     return new Promise((resolve, reject) => {
         const request = {
             query: `${restaurantName} ${address}`,
@@ -49,7 +91,9 @@ function findPlace(restaurantName, address) {
 }
 
 // Get detailed place information
-function getPlaceDetails(placeId) {
+async function getPlaceDetails(placeId) {
+    await ensurePlacesServiceReady();
+
     return new Promise((resolve, reject) => {
         const request = {
             placeId: placeId,

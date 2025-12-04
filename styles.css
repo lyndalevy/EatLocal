@@ -418,6 +418,72 @@ a {
     background-color: #30302f;
 }
 
+/* Icon Styling */
+.icon {
+    display: inline-block;
+    vertical-align: middle;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+}
+
+.favorite-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+.favorite-icon.filled {
+    filter: brightness(0) saturate(100%) invert(16%) sepia(97%) saturate(7471%) hue-rotate(351deg) brightness(98%) contrast(116%);
+}
+
+.favorite-btn.not-favorited .favorite-icon {
+    filter: brightness(0) saturate(100%) invert(83%) sepia(3%) saturate(274%) hue-rotate(26deg) brightness(93%) contrast(90%);
+}
+
+.type-icon {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.25em;
+    filter: brightness(0) saturate(100%) invert(100%);
+}
+
+.star-icon {
+    width: 1.2em;
+    height: 1.2em;
+    margin: 0 0.1em;
+}
+
+.popup-info-icon .icon {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+.btn-icon {
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.5em;
+    filter: brightness(0) saturate(100%) invert(100%);
+}
+
+.status-icon {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.4em;
+    filter: brightness(0) saturate(100%) invert(100%);
+}
+
+.no-image-icon {
+    width: 4em;
+    height: 4em;
+    filter: brightness(0) saturate(100%) invert(83%) sepia(3%) saturate(274%) hue-rotate(26deg) brightness(93%) contrast(90%);
+}
+
+.info-icon {
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 0.3em;
+}
+
 /* No Results Message */
 .no-results {
     text-align: center;
@@ -1179,10 +1245,13 @@ a {
 /* Two photos side by side */
 .popup-photo-grid.two-photos {
     grid-template-columns: 1fr 1fr;
+    height: 350px;
 }
 
 .popup-photo-grid.two-photos .popup-image {
-    height: 300px;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
 }
 
 /* Portrait layout: large photo left, two stacked right */
@@ -1193,6 +1262,8 @@ a {
 
 .popup-photo-grid.portrait-layout .popup-image.large {
     height: 100%;
+    width: 100%;
+    object-fit: cover;
     grid-row: 1 / 2;
 }
 
@@ -1206,6 +1277,8 @@ a {
 .popup-photo-stack .popup-image.small {
     height: 50%;
     flex: 1;
+    width: 100%;
+    object-fit: cover;
 }
 
 /* Landscape layout: large on top, two smaller below */
@@ -1216,6 +1289,8 @@ a {
 
 .popup-photo-grid.landscape-layout .popup-image.large {
     width: 100%;
+    height: 100%;
+    object-fit: cover;
     grid-column: 1 / -1;
 }
 
@@ -1223,10 +1298,13 @@ a {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
+    height: 100%;
 }
 
 .popup-photo-row .popup-image.small {
     height: 100%;
+    width: 100%;
+    object-fit: cover;
 }
 
 .popup-content {

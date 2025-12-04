@@ -132,22 +132,17 @@ function formatRestaurantCard(restaurant, isFavorited = false) {
         `<span class="badge badge-time">${capitalize(time)}</span>`
     ).join('');
 
-    // Type icons mapping
-    const typeIcons = {
-        'meat': '🍗',
-        'dairy': '🍕',
-        'parve': '🥕',
-        'not-kosher-dairy': '🍕'
-    };
-    const typeIcon = typeIcons[restaurant.type] || '';
+    const typeIcon = getTypeIcon(restaurant.type);
     const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
+
+    const heartIcon = isFavorited ? renderIcon('heart-filled', 'favorite-icon filled') : renderIcon('heart-empty', 'favorite-icon');
 
     return `
         <div class="restaurant-card" data-id="${restaurant.id}" style="cursor: pointer;">
             <button class="favorite-btn ${isFavorited ? 'favorited' : 'not-favorited'}"
                     data-id="${restaurant.id}"
                     aria-label="Favorite">
-                ${isFavorited ? '❤️' : '🤍'}
+                ${heartIcon}
             </button>
             <h3>${restaurant.name}</h3>
             <p class="address">${restaurant.address || 'Address not available'}</p>
@@ -204,6 +199,50 @@ function matchesFilters(restaurant, filters) {
     return true;
 }
 
+/* ==================== ICON HELPERS ==================== */
+
+// Render an SVG icon
+function renderIcon(iconName, className = '') {
+    return `<img src="icons/${iconName}.svg" class="icon ${className}" alt="">`;
+}
+
+// Generate star rating with half stars
+function generateStarRating(rating) {
+    if (!rating) return '';
+
+    let stars = '';
+    const fullStars = Math.floor(rating);
+    const decimal = rating - fullStars;
+
+    // Add full stars
+    for (let i = 0; i < fullStars; i++) {
+        stars += renderIcon('star', 'star-icon');
+    }
+
+    // Add half star if decimal is between 0.25 and 0.75
+    if (decimal >= 0.25 && decimal <= 0.75) {
+        stars += renderIcon('star-half', 'star-icon');
+    } else if (decimal > 0.75) {
+        // Round up - add another full star
+        stars += renderIcon('star', 'star-icon');
+    }
+
+    return stars;
+}
+
+// Get type icon based on restaurant type
+function getTypeIcon(type) {
+    const typeIcons = {
+        'meat': 'chicken-black',
+        'dairy': 'pizza-black',
+        'parve': 'carrot-black',
+        'not-kosher-dairy': 'pizza-black'
+    };
+
+    const iconName = typeIcons[type] || 'question-mark';
+    return renderIcon(iconName, 'type-icon');
+}
+
 // Export utility functions to window for use in other scripts
 window.requireAuth = requireAuth;
 window.showLoading = showLoading;
@@ -212,3 +251,6 @@ window.clearError = clearError;
 window.formatRestaurantCard = formatRestaurantCard;
 window.capitalize = capitalize;
 window.matchesFilters = matchesFilters;
+window.renderIcon = renderIcon;
+window.generateStarRating = generateStarRating;
+window.getTypeIcon = getTypeIcon;

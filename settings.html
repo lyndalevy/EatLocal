@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Eat Local Kosher</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Calistoga&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>Eat Local Kosher</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="featured.html">Featured</a></li>
+                <li><a href="add.html">Add</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="profile.html">My Eats</a></li>
+                <li><a href="settings.html" class="active">Profile</a></li>
+            </ul>
+            <!-- Mobile menu toggle -->
+            <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="profile-page">
+        <div class="container">
+            <!-- User Info Section -->
+            <div class="profile-header">
+                <h2>Profile Settings</h2>
+                <div class="user-info" id="userInfo">
+                    <p>Loading...</p>
+                </div>
+                <button class="btn btn-secondary" id="logoutBtn">Log Out</button>
+            </div>
+
+            <!-- Profile Settings Section -->
+            <div class="profile-settings">
+                <h3>Account Information</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="profileName">Name</label>
+                        <input type="text" id="profileName" placeholder="Your name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileEmail">Email</label>
+                        <input type="email" id="profileEmail" disabled>
+                        <small>Email cannot be changed</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="eatOutToggle">
+                            <span class="toggle-text">
+                                <strong>Eat Out?</strong>
+                                <small>Show restaurants that are not fully kosher (e.g., non-kosher dairy)</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+                    <div class="success-text" id="settingsSaved" style="display: none;">✓ Settings saved!</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Eat Local Kosher. Made by Studio L.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase and App Scripts -->
+    <script type="module" src="JavaScript/firebase.js"></script>
+    <script src="JavaScript/app.js"></script>
+    <script src="JavaScript/settings.js"></script>
+</body>
+</html>

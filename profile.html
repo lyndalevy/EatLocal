@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Eats - Eat Local Kosher</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Calistoga&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>Eat Local Kosher</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="featured.html">Featured</a></li>
+                <li><a href="add.html">Add</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="profile.html" class="active">My Eats</a></li>
+                <li><a href="settings.html">Profile</a></li>
+            </ul>
+            <!-- Mobile menu toggle -->
+            <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="profile-page">
+        <div class="container">
+            <!-- User Info Section -->
+            <div class="profile-header">
+                <h2>My Eats</h2>
+                <div class="user-info" id="userInfo">
+                    <p>Loading...</p>
+                </div>
+                <button class="btn btn-secondary" id="logoutBtn">Log Out</button>
+            </div>
+
+            <h3>My Saved Restaurants</h3>
+
+            <!-- Filter Section (same as explore) -->
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label>Location</label>
+                    <div class="filter-options">
+                        <button class="filter-btn" data-filter="location" data-value="all">All</button>
+                        <button class="filter-btn" data-filter="location" data-value="Deal">Deal</button>
+                        <button class="filter-btn" data-filter="location" data-value="Brooklyn">Brooklyn</button>
+                        <button class="filter-btn" data-filter="location" data-value="Englewood/Teaneck">Englewood/Teaneck</button>
+                        <button class="filter-btn" data-filter="location" data-value="Lakewood">Lakewood</button>
+                        <button class="filter-btn" data-filter="location" data-value="Manhattan">Manhattan</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Type</label>
+                    <div class="filter-options">
+                        <button class="filter-btn" data-filter="type" data-value="all">All</button>
+                        <button class="filter-btn" data-filter="type" data-value="meat">Meat</button>
+                        <button class="filter-btn" data-filter="type" data-value="dairy">Dairy</button>
+                        <button class="filter-btn" data-filter="type" data-value="parve">Parve</button>
+                        <button class="filter-btn" data-filter="type" data-value="not-kosher-dairy">Not Kosher Dairy</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Price</label>
+                    <div class="filter-options">
+                        <button class="filter-btn" data-filter="price" data-value="all">All</button>
+                        <button class="filter-btn" data-filter="price" data-value="$">$ Casual</button>
+                        <button class="filter-btn" data-filter="price" data-value="$$">$$ Nice</button>
+                        <button class="filter-btn" data-filter="price" data-value="$$$">$$$ Fancy</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Meal Time</label>
+                    <div class="filter-options">
+                        <button class="filter-btn" data-filter="time" data-value="all">All</button>
+                        <button class="filter-btn" data-filter="time" data-value="breakfast">Breakfast</button>
+                        <button class="filter-btn" data-filter="time" data-value="lunch">Lunch</button>
+                        <button class="filter-btn" data-filter="time" data-value="dinner">Dinner</button>
+                    </div>
+                </div>
+
+                <button class="clear-filters-btn" id="clearFilters">Clear All Filters</button>
+            </div>
+
+            <!-- Results Count -->
+            <div class="results-info">
+                <p id="resultsCount">Loading your saved restaurants...</p>
+            </div>
+
+            <!-- Restaurant Cards Grid -->
+            <div class="restaurant-grid" id="restaurantGrid">
+                <!-- Cards will be dynamically inserted here -->
+            </div>
+
+            <!-- No Favorites Message -->
+            <div class="no-results" id="noFavorites" style="display: none;">
+                <p>❤️ You haven't saved any restaurants yet</p>
+                <p>Start exploring and save your favorites!</p>
+                <a href="explore.html" class="btn btn-primary">Explore Restaurants</a>
+            </div>
+
+            <!-- No Results from Filter -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <p>😕 No saved restaurants match your filters</p>
+                <p>Try adjusting your search criteria</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Eat Local Kosher. Made by Studio L.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase and App Scripts -->
+    <script type="module" src="JavaScript/firebase.js"></script>
+    <script src="JavaScript/app.js"></script>
+
+    <!-- Google Places API - Replace YOUR_API_KEY with your actual Google Maps API key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initGooglePlaces" async defer></script>
+
+    <!-- Restaurant Popup -->
+    <script src="JavaScript/googlePlaces.js"></script>
+    <script src="JavaScript/restaurantPopup.js"></script>
+    <script src="JavaScript/profile.js"></script>
+</body>
+</html>

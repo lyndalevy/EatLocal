@@ -1,0 +1,204 @@
+/* 
+======================================
+MAIN APP JAVASCRIPT
+======================================
+Global functionality used across all pages:
+- Navigation updates based on auth state
+- Mobile menu toggle
+- Auth state observer
+====================================== 
+*/
+
+// Global current user variable
+let currentUser = null;
+
+// Initialize app when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeApp();
+});
+
+// Initialize app functionality
+function initializeApp() {
+    setupMobileMenu();
+    observeAuthState();
+}
+
+/* ==================== MOBILE MENU ==================== */
+function setupMobileMenu() {
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    if (mobileMenuToggle && navLinks) {
+        mobileMenuToggle.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        const links = navLinks.querySelectorAll('a');
+        links.forEach(link => {
+            link.addEventListener('click', function() {
+                navLinks.classList.remove('active');
+            });
+        });
+    }
+}
+
+/* ==================== AUTH STATE OBSERVER ==================== */
+function observeAuthState() {
+    auth.onAuthStateChanged(function(user) {
+        currentUser = user;
+        updateNavigation(user);
+    });
+}
+
+// Update navigation based on authentication state
+function updateNavigation(user) {
+    const profileLink = document.getElementById('profileLink');
+    const settingsLink = document.getElementById('settingsLink');
+
+    if (profileLink) {
+        if (user) {
+            // User is logged in
+            profileLink.textContent = 'My Eats';
+            profileLink.href = 'profile.html';
+            // Show Profile link
+            if (settingsLink) {
+                settingsLink.style.display = 'inline';
+            }
+        } else {
+            // User is not logged in
+            profileLink.textContent = 'Log In / Sign Up';
+            profileLink.href = 'login.html';
+            // Hide Profile link
+            if (settingsLink) {
+                settingsLink.style.display = 'none';
+            }
+        }
+    }
+}
+
+/* ==================== UTILITY FUNCTIONS ==================== */
+
+// Check if user is logged in (for pages that require auth)
+function requireAuth() {
+    return new Promise((resolve, reject) => {
+        const unsubscribe = auth.onAuthStateChanged(function(user) {
+            unsubscribe();
+            if (user) {
+                resolve(user);
+            } else {
+                // Redirect to login page
+                window.location.href = 'login.html';
+                reject(new Error('Not authenticated'));
+            }
+        });
+    });
+}
+
+// Show loading state
+function showLoading(elementId) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    }
+}
+
+// Show error message
+function showError(message, elementId = null) {
+    if (elementId) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+    } else {
+        alert(message);
+    }
+}
+
+// Clear error message
+function clearError(elementId) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.textContent = '';
+        element.style.display = 'none';
+    }
+}
+
+// Format restaurant data for display
+function formatRestaurantCard(restaurant, isFavorited = false) {
+    const times = Array.isArray(restaurant.time) ? restaurant.time : [restaurant.time];
+    const timeBadges = times.map(time =>
+        `<span class="badge badge-time">${capitalize(time)}</span>`
+    ).join('');
+
+    return `
+        <div class="restaurant-card" data-id="${restaurant.id}" style="cursor: pointer;">
+            <button class="favorite-btn ${isFavorited ? 'favorited' : 'not-favorited'}"
+                    data-id="${restaurant.id}"
+                    aria-label="Favorite">
+                ${isFavorited ? '❤️' : '🤍'}
+            </button>
+            <h3>${restaurant.name}</h3>
+            <p class="address">${restaurant.address || 'Address not available'}</p>
+            <div class="card-badges">
+                <span class="badge badge-location">${restaurant.location}</span>
+                <span class="badge badge-type">${capitalize(restaurant.type)}</span>
+                <span class="badge badge-price">${restaurant.price}</span>
+                ${timeBadges}
+            </div>
+        </div>
+    `;
+}
+
+// Capitalize first letter of string
+function capitalize(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// Check if restaurant matches current filters
+function matchesFilters(restaurant, filters) {
+    // Location filter - if any locations are selected, restaurant must match one of them
+    if (filters.location && filters.location.length > 0) {
+        if (!filters.location.includes(restaurant.location)) {
+            return false;
+        }
+    }
+
+    // Type filter - if any types are selected, restaurant must match one of them
+    if (filters.type && filters.type.length > 0) {
+        if (!filters.type.includes(restaurant.type)) {
+            return false;
+        }
+    }
+
+    // Price filter - if any prices are selected, restaurant must match one of them
+    if (filters.price && filters.price.length > 0) {
+        if (!filters.price.includes(restaurant.price)) {
+            return false;
+        }
+    }
+
+    // Time filter - if any times are selected, restaurant must offer at least one of them
+    if (filters.time && filters.time.length > 0) {
+        const restaurantTimes = Array.isArray(restaurant.time) ? restaurant.time : [restaurant.time];
+        const hasMatchingTime = filters.time.some(filterTime =>
+            restaurantTimes.includes(filterTime)
+        );
+        if (!hasMatchingTime) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// Export utility functions to window for use in other scripts
+window.requireAuth = requireAuth;
+window.showLoading = showLoading;
+window.showError = showError;
+window.clearError = clearError;
+window.formatRestaurantCard = formatRestaurantCard;
+window.capitalize = capitalize;
+window.matchesFilters = matchesFilters;

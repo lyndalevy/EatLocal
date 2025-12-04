@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Restaurant - Eat Local Kosher</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Calistoga&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>Eat Local Kosher</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="featured.html">Featured</a></li>
+                <li><a href="add.html" class="active">Add</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="#" id="profileLink">Log In / Sign Up</a></li>
+                <li><a href="settings.html" id="settingsLink" style="display: none;">Profile</a></li>
+            </ul>
+            <!-- Mobile menu toggle -->
+            <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="add-page">
+        <div class="container">
+            <h2>Suggest a Restaurant</h2>
+            <p class="subtitle">Know a great kosher spot? Share it with the community!</p>
+
+            <!-- Suggestion Form -->
+            <form id="suggestionForm" class="suggestion-form">
+                <div class="form-group">
+                    <label for="restaurantName">Restaurant Name *</label>
+                    <input 
+                        type="text" 
+                        id="restaurantName" 
+                        name="name" 
+                        required
+                        placeholder="Enter restaurant name">
+                    <span class="error-message" id="nameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="area">Location *</label>
+                    <select id="area" name="area" required>
+                        <option value="">Select a location</option>
+                        <option value="Deal">Deal</option>
+                        <option value="Brooklyn">Brooklyn</option>
+                        <option value="Englewood/Teaneck">Englewood/Teaneck</option>
+                        <option value="Lakewood">Lakewood</option>
+                        <option value="Manhattan">Manhattan</option>
+                    </select>
+                    <span class="error-message" id="areaError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="comments">Additional Comments</label>
+                    <textarea 
+                        id="comments" 
+                        name="comments" 
+                        rows="5"
+                        placeholder="Tell us more about this restaurant (type, address, what makes it special, etc.)"></textarea>
+                    <span class="char-count" id="charCount">0 / 500</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    Submit Suggestion
+                </button>
+            </form>
+
+            <!-- Success Message -->
+            <div class="success-message" id="successMessage" style="display: none;">
+                <div class="success-content">
+                    <div class="success-icon">✓</div>
+                    <h3>Thank You!</h3>
+                    <p>Your suggestion has been submitted successfully.</p>
+                    <p>We'll review it and add it to the app soon!</p>
+                    <button class="btn btn-secondary" id="addAnother">Suggest Another</button>
+                </div>
+            </div>
+
+            <!-- Admin Panel (Only visible to admins) -->
+            <div id="adminPanel" class="admin-panel" style="display: none;">
+                <div class="admin-divider"></div>
+
+                <!-- Admin Direct Add Section -->
+                <div class="admin-section">
+                    <h2>Admin: Add Restaurant Directly</h2>
+                    <p class="subtitle">Add a restaurant directly to the database (no approval needed)</p>
+
+                    <form id="adminAddForm" class="suggestion-form">
+                        <div class="form-group">
+                            <label for="adminName">Restaurant Name *</label>
+                            <input type="text" id="adminName" required placeholder="Enter restaurant name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adminAddress">Address *</label>
+                            <input type="text" id="adminAddress" required placeholder="Full street address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adminLocation">Location *</label>
+                            <select id="adminLocation" required>
+                                <option value="">Select a location</option>
+                                <option value="Deal">Deal</option>
+                                <option value="Brooklyn">Brooklyn</option>
+                                <option value="Englewood/Teaneck">Englewood/Teaneck</option>
+                                <option value="Lakewood">Lakewood</option>
+                                <option value="Manhattan">Manhattan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adminType">Type *</label>
+                            <select id="adminType" required>
+                                <option value="">Select type</option>
+                                <option value="dairy">Dairy (Kosher)</option>
+                                <option value="meat">Meat</option>
+                                <option value="parve">Parve</option>
+                                <option value="not-kosher-dairy">Not Kosher Dairy</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adminPrice">Price Range *</label>
+                            <select id="adminPrice" required>
+                                <option value="">Select price range</option>
+                                <option value="$">$ - Casual</option>
+                                <option value="$$">$$ - Nice</option>
+                                <option value="$$$">$$$ - Fancy</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time of Day * (Select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="adminTime" value="breakfast"> Breakfast
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="adminTime" value="lunch"> Lunch
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="adminTime" value="dinner"> Dinner
+                                </label>
+                            </div>
+                            <span class="error-message" id="adminTimeError"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="adminAddBtn">
+                            Add Restaurant to Database
+                        </button>
+                    </form>
+
+                    <div class="success-message" id="adminSuccessMessage" style="display: none;">
+                        <div class="success-content">
+                            <div class="success-icon">✓</div>
+                            <h3>Restaurant Added!</h3>
+                            <p>The restaurant has been added directly to the database.</p>
+                            <button class="btn btn-secondary" id="adminAddAnother">Add Another</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-divider"></div>
+
+                <!-- Admin Approval Section -->
+                <div class="admin-section">
+                    <h2>Admin: Approve Suggestions</h2>
+                    <p class="subtitle">Review and approve pending restaurant suggestions</p>
+
+                    <div id="suggestionsLoading" class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading suggestions...</p>
+                    </div>
+
+                    <div id="suggestionsList"></div>
+
+                    <div id="noSuggestions" style="display: none;" class="no-results">
+                        <p>No pending suggestions at this time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Eat Local Kosher. Made by Studio L.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase and App Scripts -->
+    <script type="module" src="JavaScript/firebase.js"></script>
+    <script src="JavaScript/app.js"></script>
+    <script src="JavaScript/add.js"></script>
+</body>
+</html>

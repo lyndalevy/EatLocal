@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeExplorePage() {
     setupFilterButtons();
     setupClearFilters();
+    setupNewRestaurantsFilter();
     toggleNotKosherDairyButton(); // Hide by default until we load user settings
     loadRestaurants();
     observeAuthForFavorites();
@@ -118,6 +119,16 @@ function setupClearFilters() {
     }
 }
 
+function setupNewRestaurantsFilter() {
+    const checkbox = document.getElementById('newRestaurantsOnly');
+
+    if (checkbox) {
+        checkbox.addEventListener('change', function() {
+            filterAndDisplayRestaurants();
+        });
+    }
+}
+
 /* ==================== LOAD RESTAURANTS FROM FIRESTORE ==================== */
 function loadRestaurants() {
     showLoading('restaurantGrid');
@@ -158,6 +169,14 @@ function filterAndDisplayRestaurants() {
     if (!userEatOut) {
         restaurantsToDisplay = allRestaurants.filter(restaurant =>
             restaurant.type !== 'not-kosher-dairy'
+        );
+    }
+
+    // Filter for new restaurants only if checkbox is checked
+    const newOnlyCheckbox = document.getElementById('newRestaurantsOnly');
+    if (newOnlyCheckbox && newOnlyCheckbox.checked) {
+        restaurantsToDisplay = restaurantsToDisplay.filter(restaurant =>
+            !userFavorites.has(restaurant.id)
         );
     }
 

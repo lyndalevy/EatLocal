@@ -132,6 +132,16 @@ function formatRestaurantCard(restaurant, isFavorited = false) {
         `<span class="badge badge-time">${capitalize(time)}</span>`
     ).join('');
 
+    // Type icons mapping
+    const typeIcons = {
+        'meat': '🍗',
+        'dairy': '🍕',
+        'parve': '🥕',
+        'not-kosher-dairy': '🍕'
+    };
+    const typeIcon = typeIcons[restaurant.type] || '';
+    const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
+
     return `
         <div class="restaurant-card" data-id="${restaurant.id}" style="cursor: pointer;">
             <button class="favorite-btn ${isFavorited ? 'favorited' : 'not-favorited'}"
@@ -143,7 +153,7 @@ function formatRestaurantCard(restaurant, isFavorited = false) {
             <p class="address">${restaurant.address || 'Address not available'}</p>
             <div class="card-badges">
                 <span class="badge badge-location">${restaurant.location}</span>
-                <span class="badge badge-type">${capitalize(restaurant.type)}</span>
+                <span class="badge badge-type">${typeIcon} ${typeLabel}</span>
                 <span class="badge badge-price">${restaurant.price}</span>
                 ${timeBadges}
             </div>

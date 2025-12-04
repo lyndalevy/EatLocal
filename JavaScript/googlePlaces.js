@@ -94,12 +94,15 @@ function getOpeningHours(place) {
     return null;
 }
 
-// Get photos
-function getPhotos(place, maxPhotos = 5) {
+// Get photos with metadata for smart layout
+function getPhotos(place, maxPhotos = 3) {
     if (place.photos && place.photos.length > 0) {
-        return place.photos.slice(0, maxPhotos).map(photo =>
-            photo.getUrl({ maxWidth: 800, maxHeight: 600 })
-        );
+        return place.photos.slice(0, maxPhotos).map(photo => ({
+            url: photo.getUrl({ maxWidth: 1200, maxHeight: 900 }),
+            width: photo.width || 1,
+            height: photo.height || 1,
+            isPortrait: (photo.height || 1) > (photo.width || 1)
+        }));
     }
     return [];
 }
@@ -113,23 +116,53 @@ function findMenuLink(website) {
         '/menu',
         '/our-menu',
         '/food-menu',
-        '/restaurant-menu'
+        '/restaurant-menu',
+        '/menus',
+        'menu.pdf',
+        'menu.html'
     ];
 
-    // Check if any pattern exists in the URL
+    // Check if any pattern exists in the URL (return the actual URL if found)
     for (const pattern of menuPatterns) {
         if (website.toLowerCase().includes(pattern)) {
             return website;
         }
     }
 
-    // Return base website + /menu as a guess
-    try {
-        const url = new URL(website);
-        return `${url.origin}/menu`;
-    } catch (e) {
-        return website;
+    // Don't guess - only return menu links we're confident about
+    // This avoids showing 404 links
+    return null;
+}
+
+// Find online ordering link
+function findOrderLink(website) {
+    if (!website) return null;
+
+    // Common online ordering patterns
+    const orderPatterns = [
+        '/order',
+        '/order-online',
+        '/online-order',
+        '/delivery',
+        '/takeout',
+        'ubereats.com',
+        'doordash.com',
+        'grubhub.com',
+        'seamless.com',
+        'postmates.com',
+        'skip.com',
+        '/order-now'
+    ];
+
+    // Check if any pattern exists in the URL
+    for (const pattern of orderPatterns) {
+        if (website.toLowerCase().includes(pattern)) {
+            return website;
+        }
     }
+
+    // Return null if no ordering link found
+    return null;
 }
 
 // Export functions
@@ -140,3 +173,4 @@ window.isOpenNow = isOpenNow;
 window.getOpeningHours = getOpeningHours;
 window.getPhotos = getPhotos;
 window.findMenuLink = findMenuLink;
+window.findOrderLink = findOrderLink;

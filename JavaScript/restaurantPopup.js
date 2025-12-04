@@ -87,11 +87,49 @@ function renderPopupContent(restaurant, placeData) {
     const overlay = document.getElementById('restaurantPopupOverlay');
     if (!overlay) return;
 
-    // Get photos
-    const photos = placeData ? getPhotos(placeData, 1) : [];
-    const photoHTML = photos.length > 0 ?
-        `<img src="${photos[0]}" alt="${restaurant.name}" class="popup-image">` :
-        `<div class="popup-no-image">🍽️</div>`;
+    // Get photos (up to 3)
+    const photos = placeData ? getPhotos(placeData, 3) : [];
+
+    // Smart photo layout based on aspect ratios
+    let photoHTML = '';
+    if (photos.length === 0) {
+        photoHTML = `<div class="popup-no-image">🍽️</div>`;
+    } else if (photos.length === 1) {
+        photoHTML = `<img src="${photos[0].url}" alt="${restaurant.name}" class="popup-image single">`;
+    } else if (photos.length === 2) {
+        // Two photos side by side
+        photoHTML = `
+            <div class="popup-photo-grid two-photos">
+                <img src="${photos[0].url}" alt="${restaurant.name}" class="popup-image">
+                <img src="${photos[1].url}" alt="${restaurant.name}" class="popup-image">
+            </div>
+        `;
+    } else {
+        // Three photos - smart layout based on first photo's aspect ratio
+        if (photos[0].isPortrait) {
+            // Portrait large on left, two smaller stacked on right
+            photoHTML = `
+                <div class="popup-photo-grid portrait-layout">
+                    <img src="${photos[0].url}" alt="${restaurant.name}" class="popup-image large">
+                    <div class="popup-photo-stack">
+                        <img src="${photos[1].url}" alt="${restaurant.name}" class="popup-image small">
+                        <img src="${photos[2].url}" alt="${restaurant.name}" class="popup-image small">
+                    </div>
+                </div>
+            `;
+        } else {
+            // Landscape - one large on top, two smaller below
+            photoHTML = `
+                <div class="popup-photo-grid landscape-layout">
+                    <img src="${photos[0].url}" alt="${restaurant.name}" class="popup-image large">
+                    <div class="popup-photo-row">
+                        <img src="${photos[1].url}" alt="${restaurant.name}" class="popup-image small">
+                        <img src="${photos[2].url}" alt="${restaurant.name}" class="popup-image small">
+                    </div>
+                </div>
+            `;
+        }
+    }
 
     // Get open/closed status
     let statusHTML = '';
@@ -143,11 +181,25 @@ function renderPopupContent(restaurant, placeData) {
     const website = placeData ? placeData.website : null;
     const googleMapsUrl = placeData ? placeData.url : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurant.name + ' ' + restaurant.address)}`;
     const menuUrl = website ? findMenuLink(website) : null;
+    const orderUrl = website ? findOrderLink(website) : null;
+
+    // Check if restaurant is open for order button state
+    const isOpen = placeData && placeData.opening_hours ? isOpenNow(placeData) : null;
 
     const times = Array.isArray(restaurant.time) ? restaurant.time : [restaurant.time];
     const timeBadges = times.map(time =>
         `<span class="badge badge-time">${capitalize(time)}</span>`
     ).join('');
+
+    // Type icons mapping
+    const typeIcons = {
+        'meat': '🍗',
+        'dairy': '🍕',
+        'parve': '🥕',
+        'not-kosher-dairy': '🍕'
+    };
+    const typeIcon = typeIcons[restaurant.type] || '';
+    const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
 
     overlay.innerHTML = `
         <div class="restaurant-popup">
@@ -169,7 +221,7 @@ function renderPopupContent(restaurant, placeData) {
                 <!-- Badges -->
                 <div class="popup-badges">
                     <span class="badge badge-location">${restaurant.location}</span>
-                    <span class="badge badge-type">${capitalize(restaurant.type)}</span>
+                    <span class="badge badge-type">${typeIcon} ${typeLabel}</span>
                     <span class="badge badge-price">${restaurant.price}</span>
                     ${timeBadges}
                 </div>
@@ -204,6 +256,15 @@ function renderPopupContent(restaurant, placeData) {
                     ${menuUrl ? `
                         <a href="${menuUrl}" target="_blank" class="popup-action-btn tertiary">
                             📄 View Menu
+                        </a>
+                    ` : ''}
+
+                    ${orderUrl ? `
+                        <a href="${orderUrl}"
+                           target="_blank"
+                           class="popup-action-btn order ${isOpen === false ? 'disabled' : ''}"
+                           ${isOpen === false ? 'onclick="event.preventDefault(); alert(\'Restaurant is currently closed\'); return false;"' : ''}>
+                            🛒 Order Online ${isOpen === false ? '(Closed)' : ''}
                         </a>
                     ` : ''}
                 </div>

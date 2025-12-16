@@ -65,6 +65,44 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="type">Type *</label>
+                    <select id="type" name="type" required>
+                        <option value="">Select type</option>
+                        <option value="meat">Meat</option>
+                        <option value="dairy">Dairy</option>
+                        <option value="parve">Parve</option>
+                    </select>
+                    <span class="error-message" id="typeError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price Range *</label>
+                    <select id="price" name="price" required>
+                        <option value="">Select price range</option>
+                        <option value="$">$ - Casual</option>
+                        <option value="$$">$$ - Nice</option>
+                        <option value="$$$">$$$ - Fancy</option>
+                    </select>
+                    <span class="error-message" id="priceError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Time of Day * (Select all that apply)</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="time" value="breakfast"> Breakfast
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="time" value="lunch"> Lunch
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="time" value="dinner"> Dinner
+                        </label>
+                    </div>
+                    <span class="error-message" id="timeError"></span>
+                </div>
+
+                <div class="form-group">
                     <label for="comments">Additional Comments</label>
                     <textarea 
                         id="comments" 
@@ -126,10 +164,9 @@
                             <label for="adminType">Type *</label>
                             <select id="adminType" required>
                                 <option value="">Select type</option>
-                                <option value="dairy">Dairy (Kosher)</option>
                                 <option value="meat">Meat</option>
+                                <option value="dairy">Dairy</option>
                                 <option value="parve">Parve</option>
-                                <option value="not-kosher-dairy">Not Kosher Dairy</option>
                             </select>
                         </div>
 

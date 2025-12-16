@@ -32,6 +32,8 @@ function setupFormValidation() {
     const form = document.getElementById('suggestionForm');
     const nameInput = document.getElementById('restaurantName');
     const areaSelect = document.getElementById('area');
+    const typeSelect = document.getElementById('type');
+    const priceSelect = document.getElementById('price');
 
     // Real-time validation for name
     if (nameInput) {
@@ -48,6 +50,20 @@ function setupFormValidation() {
     if (areaSelect) {
         areaSelect.addEventListener('change', function() {
             clearError('areaError');
+        });
+    }
+
+    // Real-time validation for type
+    if (typeSelect) {
+        typeSelect.addEventListener('change', function() {
+            clearError('typeError');
+        });
+    }
+
+    // Real-time validation for price
+    if (priceSelect) {
+        priceSelect.addEventListener('change', function() {
+            clearError('priceError');
         });
     }
 }
@@ -73,13 +89,52 @@ function validateName() {
 function validateArea() {
     const areaSelect = document.getElementById('area');
     const areaError = document.getElementById('areaError');
-    
+
     if (!areaSelect.value) {
         areaError.textContent = 'Please select a location';
         return false;
     }
-    
+
     areaError.textContent = '';
+    return true;
+}
+
+function validateType() {
+    const typeSelect = document.getElementById('type');
+    const typeError = document.getElementById('typeError');
+
+    if (!typeSelect.value) {
+        typeError.textContent = 'Please select a restaurant type';
+        return false;
+    }
+
+    typeError.textContent = '';
+    return true;
+}
+
+function validatePrice() {
+    const priceSelect = document.getElementById('price');
+    const priceError = document.getElementById('priceError');
+
+    if (!priceSelect.value) {
+        priceError.textContent = 'Please select a price range';
+        return false;
+    }
+
+    priceError.textContent = '';
+    return true;
+}
+
+function validateTime() {
+    const timeCheckboxes = document.querySelectorAll('input[name="time"]:checked');
+    const timeError = document.getElementById('timeError');
+
+    if (timeCheckboxes.length === 0) {
+        timeError.textContent = 'Please select at least one meal time';
+        return false;
+    }
+
+    timeError.textContent = '';
     return true;
 }
 
@@ -123,19 +178,31 @@ function handleFormSubmit() {
     // Clear any previous errors
     clearError('nameError');
     clearError('areaError');
+    clearError('typeError');
+    clearError('priceError');
+    clearError('timeError');
 
     // Validate all fields
     const isNameValid = validateName();
     const isAreaValid = validateArea();
+    const isTypeValid = validateType();
+    const isPriceValid = validatePrice();
+    const isTimeValid = validateTime();
 
-    if (!isNameValid || !isAreaValid) {
+    if (!isNameValid || !isAreaValid || !isTypeValid || !isPriceValid || !isTimeValid) {
         return;
     }
 
     // Get form values
     const name = document.getElementById('restaurantName').value.trim();
     const area = document.getElementById('area').value;
+    const type = document.getElementById('type').value;
+    const price = document.getElementById('price').value;
     const comments = document.getElementById('comments').value.trim();
+
+    // Get selected meal times
+    const timeCheckboxes = document.querySelectorAll('input[name="time"]:checked');
+    const times = Array.from(timeCheckboxes).map(cb => cb.value);
 
     // Disable submit button to prevent double submission
     const submitBtn = document.getElementById('submitBtn');
@@ -156,6 +223,9 @@ function handleFormSubmit() {
     const suggestion = {
         name: name,
         area: area,
+        type: type,
+        price: price,
+        time: times,
         comments: comments || '',
         submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
         submittedBy: user.uid,
@@ -443,17 +513,25 @@ function createSuggestionCard(id, suggestion) {
     const submittedDate = suggestion.submittedAt ?
         new Date(suggestion.submittedAt.toDate()).toLocaleDateString() : 'Unknown';
 
+    // Format time array as string
+    const timeStr = suggestion.time && suggestion.time.length > 0 ?
+        suggestion.time.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(', ') :
+        'Not specified';
+
     card.innerHTML = `
         <h4>${suggestion.name}</h4>
         <div class="suggestion-details">
             <p><strong>Location:</strong> ${suggestion.area}</p>
+            ${suggestion.type ? `<p><strong>Type:</strong> ${suggestion.type.charAt(0).toUpperCase() + suggestion.type.slice(1)}</p>` : ''}
+            ${suggestion.price ? `<p><strong>Price:</strong> ${suggestion.price}</p>` : ''}
+            ${suggestion.time ? `<p><strong>Meal Times:</strong> ${timeStr}</p>` : ''}
             ${suggestion.comments ? `<p><strong>Comments:</strong> ${suggestion.comments}</p>` : ''}
         </div>
         <div class="suggestion-meta">
             Submitted by: ${suggestion.submittedByEmail || 'Unknown'} on ${submittedDate}
         </div>
         <div class="suggestion-actions">
-            <button class="btn-approve" onclick="showApprovalForm('${id}', '${suggestion.name}', '${suggestion.area}')">
+            <button class="btn-approve" onclick="showApprovalForm('${id}', ${JSON.stringify(suggestion).replace(/'/g, "\\'")} )">
                 Approve & Add Details
             </button>
             <button class="btn-reject" onclick="rejectSuggestion('${id}')">
@@ -481,10 +559,9 @@ function showApprovalForm(id, name, area) {
                 <label for="approve-type-${id}">Type *</label>
                 <select id="approve-type-${id}" required>
                     <option value="">Select type</option>
-                    <option value="dairy">Dairy (Kosher)</option>
                     <option value="meat">Meat</option>
+                    <option value="dairy">Dairy</option>
                     <option value="parve">Parve</option>
-                    <option value="not-kosher-dairy">Not Kosher Dairy</option>
                 </select>
             </div>
 

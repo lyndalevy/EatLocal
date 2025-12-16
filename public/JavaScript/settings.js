@@ -20,7 +20,7 @@ async function initializeSettingsPage() {
         const user = await requireAuth();
 
         displayUserInfo(user);
-        loadUserSettings(user.uid);
+        loadUserSettings(user.uid, user.email);
         setupSettingsSave();
         setupLogoutButton();
     } catch (error) {
@@ -56,8 +56,12 @@ function displayUserInfo(user) {
 }
 
 /* ==================== USER SETTINGS ==================== */
-async function loadUserSettings(uid) {
+async function loadUserSettings(uid, email) {
     try {
+        // Set email immediately from auth user object
+        const profileEmail = document.getElementById('profileEmail');
+        if (profileEmail) profileEmail.value = email || '';
+
         const userDoc = await db.collection('users').doc(uid).get();
 
         if (userDoc.exists) {
@@ -65,11 +69,9 @@ async function loadUserSettings(uid) {
 
             // Populate settings form
             const profileName = document.getElementById('profileName');
-            const profileEmail = document.getElementById('profileEmail');
             const eatOutToggle = document.getElementById('eatOutToggle');
 
             if (profileName) profileName.value = userData.name || '';
-            if (profileEmail) profileEmail.value = userData.email || '';
             if (eatOutToggle) eatOutToggle.checked = userData.eatOut || false;
         }
     } catch (error) {

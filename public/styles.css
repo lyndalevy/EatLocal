@@ -211,6 +211,62 @@ a {
     line-height: 1.6;
 }
 
+/* Home Navigation Cards */
+.home-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.home-nav-card {
+    background: linear-gradient(135deg, #ffffff 0%, #fffef8 100%);
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.home-nav-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    border-color: #f2ba11;
+}
+
+.nav-card-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+}
+
+.home-nav-card h3 {
+    font-size: 1.75rem;
+    color: #ff002f;
+    margin-bottom: 1rem;
+    font-family: 'Calistoga', serif;
+}
+
+.home-nav-card p {
+    color: #30302f;
+    line-height: 1.6;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.nav-card-arrow {
+    font-size: 2rem;
+    color: #f2ba11;
+    font-weight: bold;
+    align-self: flex-end;
+}
+
 /* ==================== EXPLORE PAGE ==================== */
 .explore-page {
     min-height: calc(100vh - 200px);

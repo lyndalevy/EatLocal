@@ -36,31 +36,42 @@
     <section class="hero">
         <div class="hero-content">
             <h2>Discover Kosher Dining in NJ & NY</h2>
-            <p>Your guide to the best local kosher restaurants</p>
-            <a href="explore.html" class="btn btn-primary">Start Exploring</a>
+            <p>Find the perfect kosher restaurant for any occasion. Browse meat, dairy, and parve options across Deal, Brooklyn, Teaneck, Lakewood, and Manhattan. Save your favorites, discover new spots, and help grow our community by suggesting your go-to places.</p>
+            <p style="margin-top: 1rem; font-size: 1.1rem; font-weight: 600;">Where would you like to start?</p>
         </div>
     </section>
 
-    <!-- Features Section -->
+    <!-- Navigation Cards Section -->
     <section class="features">
         <div class="container">
-            <h3>What We Offer</h3>
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🍽️</div>
-                    <h4>Explore Restaurants</h4>
-                    <p>Filter by location, type, and meal time to find your perfect spot</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">❤️</div>
-                    <h4>Save Favorites</h4>
-                    <p>Create your personal collection of go-to restaurants</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">➕</div>
-                    <h4>Suggest Places</h4>
-                    <p>Know a great spot? Share it with the community</p>
-                </div>
+            <div class="home-nav-grid">
+                <a href="explore.html" class="home-nav-card">
+                    <div class="nav-card-icon">🔍</div>
+                    <h3>Explore</h3>
+                    <p>Browse all kosher restaurants with advanced filters by location, type, price, and meal time</p>
+                    <span class="nav-card-arrow">→</span>
+                </a>
+
+                <a href="add.html" class="home-nav-card">
+                    <div class="nav-card-icon">➕</div>
+                    <h3>Add Restaurant</h3>
+                    <p>Know a great kosher spot we're missing? Suggest it to our community</p>
+                    <span class="nav-card-arrow">→</span>
+                </a>
+
+                <a href="profile.html" id="myEatsCard" class="home-nav-card" style="display: none;">
+                    <div class="nav-card-icon">❤️</div>
+                    <h3>My Eats</h3>
+                    <p>View and manage your saved favorite restaurants in one place</p>
+                    <span class="nav-card-arrow">→</span>
+                </a>
+
+                <a href="login.html" id="loginCard" class="home-nav-card">
+                    <div class="nav-card-icon">👤</div>
+                    <h3>Sign In</h3>
+                    <p>Log in to save your favorites and contribute to the community</p>
+                    <span class="nav-card-arrow">→</span>
+                </a>
             </div>
         </div>
     </section>
@@ -75,5 +86,22 @@
     <!-- Firebase and App Scripts -->
     <script type="module" src="JavaScript/firebase.js"></script>
     <script src="JavaScript/app.js"></script>
+    <script>
+        // Show/hide navigation cards based on auth state
+        auth.onAuthStateChanged(function(user) {
+            const myEatsCard = document.getElementById('myEatsCard');
+            const loginCard = document.getElementById('loginCard');
+
+            if (user) {
+                // User is logged in - show My Eats, hide Sign In
+                if (myEatsCard) myEatsCard.style.display = 'flex';
+                if (loginCard) loginCard.style.display = 'none';
+            } else {
+                // User is logged out - hide My Eats, show Sign In
+                if (myEatsCard) myEatsCard.style.display = 'none';
+                if (loginCard) loginCard.style.display = 'flex';
+            }
+        });
+    </script>
 </body>
 </html>

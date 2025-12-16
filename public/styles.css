@@ -231,6 +231,7 @@ a {
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     margin-bottom: 2rem;
+    position: relative;
 }
 
 .filter-group {
@@ -275,21 +276,44 @@ a {
     border-color: #ff002f;
 }
 
+.filter-icon {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.4em;
+}
+
 .clear-filters-btn {
-    padding: 0.75rem 1.5rem;
-    background-color: #3a8ff0;
-    color: #ffffff;
-    border: none;
-    border-radius: 25px;
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    padding: 0.6rem;
+    background-color: #ffffff;
+    color: #ff002f;
+    border: 2px solid #ff002f;
+    border-radius: 10px;
     font-family: 'Gabarito', sans-serif;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.clear-filters-btn .icon {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) saturate(100%) invert(16%) sepia(97%) saturate(7471%) hue-rotate(351deg) brightness(98%) contrast(116%);
 }
 
 .clear-filters-btn:hover {
-    background-color: #2a7fd0;
+    background-color: #ff002f;
+}
+
+.clear-filters-btn:hover .icon {
+    filter: brightness(0) saturate(100%) invert(100%);
 }
 
 /* New Restaurants Filter */

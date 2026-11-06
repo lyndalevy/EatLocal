@@ -51,20 +51,25 @@
     <script type="module" src="JavaScript/firebase.js"></script>
     <script src="JavaScript/app.js"></script>
     <script>
-        // Show/hide navigation cards based on auth state
-        auth.onAuthStateChanged(function(user) {
-            const myEatsCard = document.getElementById('myEatsCard');
-            const loginCard = document.getElementById('loginCard');
+        // Show/hide navigation cards based on auth state.
+        // Waits for DOMContentLoaded because firebase.js is a deferred module,
+        // so auth doesn't exist yet when this inline script first runs.
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!window.auth) return;
+            auth.onAuthStateChanged(function(user) {
+                const myEatsCard = document.getElementById('myEatsCard');
+                const loginCard = document.getElementById('loginCard');
 
-            if (user) {
-                // User is logged in - show My Eats, hide Sign In
-                if (myEatsCard) myEatsCard.style.display = 'flex';
-                if (loginCard) loginCard.style.display = 'none';
-            } else {
-                // User is logged out - hide My Eats, show Sign In
-                if (myEatsCard) myEatsCard.style.display = 'none';
-                if (loginCard) loginCard.style.display = 'flex';
-            }
+                if (user) {
+                    // User is logged in - show My Eats, hide Sign In
+                    if (myEatsCard) myEatsCard.style.display = 'flex';
+                    if (loginCard) loginCard.style.display = 'none';
+                } else {
+                    // User is logged out - hide My Eats, show Sign In
+                    if (myEatsCard) myEatsCard.style.display = 'none';
+                    if (loginCard) loginCard.style.display = 'flex';
+                }
+            });
         });
     </script>
 </body>

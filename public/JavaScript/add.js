@@ -37,8 +37,14 @@ function setupFormValidation() {
 
     // Real-time validation for name
     if (nameInput) {
+        let duplicateCheckTimeout;
         nameInput.addEventListener('blur', function() {
             validateName();
+            // Check for duplicates after a short delay
+            clearTimeout(duplicateCheckTimeout);
+            duplicateCheckTimeout = setTimeout(() => {
+                checkForDuplicates();
+            }, 500);
         });
 
         nameInput.addEventListener('input', function() {
@@ -136,6 +142,130 @@ function validateTime() {
 
     timeError.textContent = '';
     return true;
+}
+
+/* ==================== DUPLICATE DETECTION ==================== */
+let duplicateCheckInProgress = false;
+let userConfirmedDifferent = false;
+
+async function checkForDuplicates() {
+    const nameInput = document.getElementById('restaurantName');
+    const name = nameInput.value.trim();
+
+    // Skip if name too short or already checking
+    if (name.length < 3 || duplicateCheckInProgress) {
+        return;
+    }
+
+    duplicateCheckInProgress = true;
+
+    try {
+        // Search for similar restaurant names
+        const restaurants = await db.collection('restaurants')
+            .where('live', '==', true)
+            .get();
+
+        const similarRestaurants = [];
+        const nameLower = name.toLowerCase();
+
+        restaurants.forEach((doc) => {
+            const restaurant = doc.data();
+            const restaurantNameLower = restaurant.name.toLowerCase();
+
+            // Check for similarity (contains, starts with, or very similar)
+            if (restaurantNameLower.includes(nameLower) ||
+                nameLower.includes(restaurantNameLower) ||
+                levenshteinDistance(nameLower, restaurantNameLower) <= 3) {
+                similarRestaurants.push(restaurant);
+            }
+        });
+
+        if (similarRestaurants.length > 0 && !userConfirmedDifferent) {
+            showDuplicateModal(similarRestaurants);
+        }
+    } catch (error) {
+        console.error('Error checking for duplicates:', error);
+    } finally {
+        duplicateCheckInProgress = false;
+    }
+}
+
+// Calculate Levenshtein distance for fuzzy matching
+function levenshteinDistance(str1, str2) {
+    const matrix = [];
+
+    for (let i = 0; i <= str2.length; i++) {
+        matrix[i] = [i];
+    }
+
+    for (let j = 0; j <= str1.length; j++) {
+        matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= str2.length; i++) {
+        for (let j = 1; j <= str1.length; j++) {
+            if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                matrix[i][j] = matrix[i - 1][j - 1];
+            } else {
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j - 1] + 1,
+                    matrix[i][j - 1] + 1,
+                    matrix[i - 1][j] + 1
+                );
+            }
+        }
+    }
+
+    return matrix[str2.length][str1.length];
+}
+
+function showDuplicateModal(similarRestaurants) {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('duplicateModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+
+    // Create modal
+    const modal = document.createElement('div');
+    modal.id = 'duplicateModal';
+    modal.className = 'duplicate-modal-overlay';
+
+    const restaurantsList = similarRestaurants.map(r =>
+        `<li><strong>${r.name}</strong> - ${r.location}</li>`
+    ).join('');
+
+    modal.innerHTML = `
+        <div class="duplicate-modal">
+            <h3>Similar Restaurant Found</h3>
+            <p>We found a restaurant with a similar name in our database:</p>
+            <ul class="duplicate-list">
+                ${restaurantsList}
+            </ul>
+            <p class="duplicate-question">Is this the same restaurant you're trying to add?</p>
+            <div class="duplicate-actions">
+                <button class="btn btn-primary" id="duplicateYes">Yes, it's the same</button>
+                <button class="btn btn-secondary" id="duplicateNo">No, different restaurant</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Handle button clicks
+    document.getElementById('duplicateYes').addEventListener('click', function() {
+        // Clear the form and show message
+        document.getElementById('restaurantName').value = '';
+        modal.remove();
+        alert('This restaurant is already in our database! Feel free to search for it in the Explore section.');
+        userConfirmedDifferent = false;
+    });
+
+    document.getElementById('duplicateNo').addEventListener('click', function() {
+        // User confirmed it's different, don't check again for this name
+        userConfirmedDifferent = true;
+        modal.remove();
+    });
 }
 
 /* ==================== CHARACTER COUNTER ==================== */

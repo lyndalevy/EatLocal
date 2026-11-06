@@ -133,7 +133,7 @@ function formatRestaurantCard(restaurant, isFavorited = false) {
     ).join('');
 
     const typeIcon = getTypeIcon(restaurant.type);
-    const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
+    const typeLabel = capitalize(restaurant.type);
 
     const heartIcon = isFavorited ? renderIcon('heart-filled', 'favorite-icon filled') : renderIcon('heart-empty', 'favorite-icon');
 
@@ -235,8 +235,7 @@ function getTypeIcon(type) {
     const typeIcons = {
         'meat': 'chicken-black',
         'dairy': 'pizza-black',
-        'parve': 'carrot-black',
-        'not-kosher-dairy': 'pizza-black'
+        'parve': 'carrot-black'
     };
 
     const iconName = typeIcons[type] || 'question-mark';

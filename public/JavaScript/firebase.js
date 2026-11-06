@@ -109,9 +109,9 @@ const db = {
                 const docRef = doc(dbInstance, collectionPath, docPath);
                 return getDoc(docRef);
             },
-            set: (data) => {
+            set: (data, options) => {
                 const docRef = doc(dbInstance, collectionPath, docPath);
-                return setDoc(docRef, data);
+                return options ? setDoc(docRef, data, options) : setDoc(docRef, data);
             },
             delete: () => {
                 const docRef = doc(dbInstance, collectionPath, docPath);

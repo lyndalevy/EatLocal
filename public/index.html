@@ -37,49 +37,13 @@
         <div class="hero-content">
             <h2>Discover Kosher Dining in NJ & NY</h2>
             <p>Find the perfect kosher restaurant for any occasion. Browse meat, dairy, and parve options across Deal, Brooklyn, Teaneck, Lakewood, and Manhattan. Save your favorites, discover new spots, and help grow our community by suggesting your go-to places.</p>
-            <p style="margin-top: 1rem; font-size: 1.1rem; font-weight: 600;">Where would you like to start?</p>
-        </div>
-    </section>
-
-    <!-- Navigation Cards Section -->
-    <section class="features">
-        <div class="container">
-            <div class="home-nav-grid">
-                <a href="explore.html" class="home-nav-card">
-                    <div class="nav-card-icon">🔍</div>
-                    <h3>Explore</h3>
-                    <p>Browse all kosher restaurants with advanced filters by location, type, price, and meal time</p>
-                    <span class="nav-card-arrow">→</span>
-                </a>
-
-                <a href="add.html" class="home-nav-card">
-                    <div class="nav-card-icon">➕</div>
-                    <h3>Add Restaurant</h3>
-                    <p>Know a great kosher spot we're missing? Suggest it to our community</p>
-                    <span class="nav-card-arrow">→</span>
-                </a>
-
-                <a href="profile.html" id="myEatsCard" class="home-nav-card" style="display: none;">
-                    <div class="nav-card-icon">❤️</div>
-                    <h3>My Eats</h3>
-                    <p>View and manage your saved favorite restaurants in one place</p>
-                    <span class="nav-card-arrow">→</span>
-                </a>
-
-                <a href="login.html" id="loginCard" class="home-nav-card">
-                    <div class="nav-card-icon">👤</div>
-                    <h3>Sign In</h3>
-                    <p>Log in to save your favorites and contribute to the community</p>
-                    <span class="nav-card-arrow">→</span>
-                </a>
-            </div>
-        </div>
+           </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2025 Eat Local Kosher. Made by Studio L.</p>
+            <p>&copy; 2026 Eat Local Kosher. Made by Studio L.</p>
         </div>
     </footer>
 
@@ -87,20 +51,25 @@
     <script type="module" src="JavaScript/firebase.js"></script>
     <script src="JavaScript/app.js"></script>
     <script>
-        // Show/hide navigation cards based on auth state
-        auth.onAuthStateChanged(function(user) {
-            const myEatsCard = document.getElementById('myEatsCard');
-            const loginCard = document.getElementById('loginCard');
+        // Show/hide navigation cards based on auth state.
+        // Waits for DOMContentLoaded because firebase.js is a deferred module,
+        // so auth doesn't exist yet when this inline script first runs.
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!window.auth) return;
+            auth.onAuthStateChanged(function(user) {
+                const myEatsCard = document.getElementById('myEatsCard');
+                const loginCard = document.getElementById('loginCard');
 
-            if (user) {
-                // User is logged in - show My Eats, hide Sign In
-                if (myEatsCard) myEatsCard.style.display = 'flex';
-                if (loginCard) loginCard.style.display = 'none';
-            } else {
-                // User is logged out - hide My Eats, show Sign In
-                if (myEatsCard) myEatsCard.style.display = 'none';
-                if (loginCard) loginCard.style.display = 'flex';
-            }
+                if (user) {
+                    // User is logged in - show My Eats, hide Sign In
+                    if (myEatsCard) myEatsCard.style.display = 'flex';
+                    if (loginCard) loginCard.style.display = 'none';
+                } else {
+                    // User is logged out - hide My Eats, show Sign In
+                    if (myEatsCard) myEatsCard.style.display = 'none';
+                    if (loginCard) loginCard.style.display = 'flex';
+                }
+            });
         });
     </script>
 </body>

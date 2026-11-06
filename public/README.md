@@ -8,7 +8,6 @@ A web application for discovering and sharing local kosher restaurants.
 - **Restaurant Browsing**: Browse kosher restaurants with multi-select filters (location, type, price, meal times)
 - **Favorites System**: Save your favorite restaurants for easy access
 - **Admin Panel**: Special admin interface for managing restaurants and approving user suggestions
-- **Profile Settings**: Customize your experience with the "Eat Out?" option to show/hide non-kosher dairy restaurants
 - **Google Places Integration**: View real-time restaurant information including:
   - Photos
   - Open/closed status
@@ -104,6 +103,16 @@ Update the admin user ID in `JavaScript/add.js`:
 const ADMIN_UID = 'YOUR_ADMIN_USER_ID';
 ```
 
+## Running Locally
+
+Don't open the HTML files directly from Finder: browsers block the Firebase module on `file://` pages, so no restaurants load. Start a local server from this folder instead:
+
+```bash
+python3 -m http.server 5174
+```
+
+Then open http://localhost:5174/explore.html
+
 ## File Structure
 
 ```
@@ -138,7 +147,6 @@ EatLocal/
 3. **Save Favorites**: Click the heart icon to save restaurants
 4. **View Details**: Click any restaurant card to see detailed information
 5. **Suggest Restaurants**: Use the Add page to suggest new restaurants
-6. **Profile Settings**: Toggle "Eat Out?" to show/hide non-kosher dairy options
 
 ### For Admins
 
@@ -157,7 +165,7 @@ EatLocal/
 - Status: pending, approved, or rejected
 
 ### `users`
-- User profile information (name, email, eatOut preference)
+- User profile information (name, email)
 - Subcollection: `favorites` (saved restaurants)
 
 ## Contributing

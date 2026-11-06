@@ -192,7 +192,7 @@ function renderPopupContent(restaurant, placeData) {
     ).join('');
 
     const typeIcon = getTypeIcon(restaurant.type);
-    const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
+    const typeLabel = capitalize(restaurant.type);
 
     overlay.innerHTML = `
         <div class="restaurant-popup">

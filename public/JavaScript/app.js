@@ -20,7 +20,37 @@ document.addEventListener('DOMContentLoaded', function() {
 // Initialize app functionality
 function initializeApp() {
     setupMobileMenu();
+
+    if (!window.db || !window.auth) {
+        showFirebaseUnavailable();
+        return;
+    }
+
     observeAuthState();
+}
+
+/* ==================== FIREBASE LOAD FAILURE ==================== */
+// firebase.js is an ES module. Browsers block modules on pages opened directly
+// from disk (file://), and a network failure can stop it too. Without this,
+// pages sit on their loading state forever.
+function getFirebaseUnavailableMessage() {
+    if (window.location.protocol === 'file:') {
+        return 'This page was opened as a file, so it can\'t reach the restaurant database. ' +
+            'Use <a href="https://eat-local-9e1fc.web.app">the live site</a> or run it from a local server (see README).';
+    }
+    return 'Couldn\'t connect to the restaurant database. Check your connection and reload the page.';
+}
+
+function showFirebaseUnavailable() {
+    const banner = document.createElement('p');
+    banner.className = 'error';
+    banner.setAttribute('role', 'alert');
+    banner.style.cssText = 'margin: 0; padding: 16px; text-align: center;';
+    banner.innerHTML = getFirebaseUnavailableMessage();
+    document.body.prepend(banner);
+
+    const resultsCount = document.getElementById('resultsCount');
+    if (resultsCount) resultsCount.textContent = '';
 }
 
 /* ==================== MOBILE MENU ==================== */
@@ -99,7 +129,10 @@ function requireAuth() {
 function showLoading(elementId) {
     const element = document.getElementById(elementId);
     if (element) {
-        element.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+        // Skip the spinner if Firebase never loaded: the query that would clear it can't run
+        element.innerHTML = window.db
+            ? '<div class="loading"><div class="spinner"></div></div>'
+            : `<p class="error">${getFirebaseUnavailableMessage()}</p>`;
     }
 }
 
@@ -133,7 +166,7 @@ function formatRestaurantCard(restaurant, isFavorited = false) {
     ).join('');
 
     const typeIcon = getTypeIcon(restaurant.type);
-    const typeLabel = restaurant.type === 'not-kosher-dairy' ? 'Not Kosher Dairy' : capitalize(restaurant.type);
+    const typeLabel = capitalize(restaurant.type);
 
     const heartIcon = isFavorited ? renderIcon('heart-filled', 'favorite-icon filled') : renderIcon('heart-empty', 'favorite-icon');
 
@@ -235,8 +268,7 @@ function getTypeIcon(type) {
     const typeIcons = {
         'meat': 'chicken-black',
         'dairy': 'pizza-black',
-        'parve': 'carrot-black',
-        'not-kosher-dairy': 'pizza-black'
+        'parve': 'carrot-black'
     };
 
     const iconName = typeIcons[type] || 'question-mark';

@@ -12,7 +12,6 @@ Handles:
 // State management
 let allRestaurants = [];
 let userFavorites = new Set();
-let userEatOut = false; // Default: only show kosher restaurants
 let currentFilters = {
     location: [],
     type: [],
@@ -29,8 +28,8 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeExplorePage() {
     setupFilterButtons();
     setupClearFilters();
+    setupRefreshButton();
     setupNewRestaurantsFilter();
-    toggleNotKosherDairyButton(); // Hide by default until we load user settings
     loadRestaurants();
     observeAuthForFavorites();
 }
@@ -119,6 +118,17 @@ function setupClearFilters() {
     }
 }
 
+function setupRefreshButton() {
+    const refreshButton = document.getElementById('refreshBtn');
+
+    if (refreshButton) {
+        refreshButton.addEventListener('click', function() {
+            // Reload restaurants from Firestore
+            loadRestaurants();
+        });
+    }
+}
+
 function setupNewRestaurantsFilter() {
     const checkbox = document.getElementById('newRestaurantsOnly');
 
@@ -162,15 +172,7 @@ function loadRestaurants() {
 
 /* ==================== FILTER AND DISPLAY ==================== */
 function filterAndDisplayRestaurants() {
-    // First, filter based on eatOut setting
     let restaurantsToDisplay = allRestaurants;
-
-    // If user doesn't eat out (or not logged in), exclude not-kosher-dairy restaurants
-    if (!userEatOut) {
-        restaurantsToDisplay = allRestaurants.filter(restaurant =>
-            restaurant.type !== 'not-kosher-dairy'
-        );
-    }
 
     // Filter for new restaurants only if checkbox is checked
     const newOnlyCheckbox = document.getElementById('newRestaurantsOnly');
@@ -180,7 +182,7 @@ function filterAndDisplayRestaurants() {
         );
     }
 
-    // Then filter based on current user filters
+    // Filter based on current user filters
     const filteredRestaurants = restaurantsToDisplay.filter(restaurant =>
         matchesFilters(restaurant, currentFilters)
     );
@@ -246,68 +248,15 @@ function updateResultsCount(count) {
 function observeAuthForFavorites() {
     auth.onAuthStateChanged(function(user) {
         if (user) {
-            loadUserSettings(user.uid);
             loadUserFavorites(user.uid);
         } else {
             userFavorites.clear();
-            userEatOut = false; // Reset to default when logged out
-            toggleNotKosherDairyButton(); // Hide the button when logged out
-            // Refresh display to show empty hearts and apply eatOut filter
+            // Refresh display to show empty hearts
             filterAndDisplayRestaurants();
         }
     });
 }
 
-function loadUserSettings(uid) {
-    db.collection('users')
-        .doc(uid)
-        .get()
-        .then((doc) => {
-            if (doc.exists) {
-                const userData = doc.data();
-                userEatOut = userData.eatOut || false;
-                console.log('User eatOut setting:', userEatOut);
-
-                // Show/hide the "Not Kosher Dairy" button based on eatOut setting
-                toggleNotKosherDairyButton();
-
-                // Refresh display with updated eatOut filter
-                filterAndDisplayRestaurants();
-            }
-        })
-        .catch((error) => {
-            console.error('Error loading user settings:', error);
-        });
-}
-
-function toggleNotKosherDairyButton() {
-    // Find the "Not Kosher Dairy" filter button
-    const notKosherButton = document.querySelector('.filter-btn[data-filter="type"][data-value="not-kosher-dairy"]');
-
-    if (notKosherButton) {
-        if (userEatOut) {
-            // Show the button if user eats out
-            notKosherButton.style.display = 'inline-block';
-        } else {
-            // Hide the button if user doesn't eat out
-            notKosherButton.style.display = 'none';
-
-            // If the button was selected, reset to "All"
-            if (currentFilters.type === 'not-kosher-dairy') {
-                currentFilters.type = 'all';
-                const allTypeButton = document.querySelector('.filter-btn[data-filter="type"][data-value="all"]');
-                if (allTypeButton) {
-                    // Remove active from all type buttons
-                    document.querySelectorAll('.filter-btn[data-filter="type"]').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
-                    // Add active to "All"
-                    allTypeButton.classList.add('active');
-                }
-            }
-        }
-    }
-}
 
 function loadUserFavorites(uid) {
     db.collection('users')

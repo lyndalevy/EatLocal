@@ -30,9 +30,7 @@ async function initializeProfilePage() {
         // Require authentication to view this page
         const user = await requireAuth();
 
-        toggleNotKosherDairyButton(false); // Hide by default until we load user settings
         displayUserInfo(user);
-        loadUserSettings(user.uid);
         setupFilterButtons();
         setupClearFilters();
         setupLogoutButton();
@@ -55,50 +53,6 @@ function displayUserInfo(user) {
 }
 
 /* ==================== USER SETTINGS ==================== */
-async function loadUserSettings(uid) {
-    try {
-        const userDoc = await db.collection('users').doc(uid).get();
-
-        if (userDoc.exists) {
-            const userData = userDoc.data();
-
-            // Show/hide the "Not Kosher Dairy" button based on eatOut setting
-            toggleNotKosherDairyButton(userData.eatOut || false);
-        }
-    } catch (error) {
-        console.error('Error loading user settings:', error);
-    }
-}
-
-function toggleNotKosherDairyButton(eatOut) {
-    // Find the "Not Kosher Dairy" filter button
-    const notKosherButton = document.querySelector('.filter-btn[data-filter="type"][data-value="not-kosher-dairy"]');
-
-    if (notKosherButton) {
-        if (eatOut) {
-            // Show the button if user eats out
-            notKosherButton.style.display = 'inline-block';
-        } else {
-            // Hide the button if user doesn't eat out
-            notKosherButton.style.display = 'none';
-
-            // If the button was selected, reset to "All"
-            if (currentFilters.type === 'not-kosher-dairy') {
-                currentFilters.type = 'all';
-                const allTypeButton = document.querySelector('.filter-btn[data-filter="type"][data-value="all"]');
-                if (allTypeButton) {
-                    // Remove active from all type buttons
-                    document.querySelectorAll('.filter-btn[data-filter="type"]').forEach(btn => {
-                        btn.classList.remove('active');
-                    });
-                    // Add active to "All"
-                    allTypeButton.classList.add('active');
-                }
-            }
-        }
-    }
-}
-
 /* ==================== FILTER SETUP ==================== */
 function setupFilterButtons() {
     const filterButtons = document.querySelectorAll('.filter-btn');
@@ -253,50 +207,11 @@ async function fetchRestaurantsByIds(ids) {
 
 /* ==================== FILTER AND DISPLAY ==================== */
 function filterAndDisplayRestaurants() {
-    // First, check if we need to filter by eatOut setting
-    let restaurantsToDisplay = allFavoriteRestaurants;
-
-    // Load user's eatOut setting from Firestore to determine if we should show not-kosher-dairy
-    if (currentUser) {
-        db.collection('users').doc(currentUser.uid).get()
-            .then((doc) => {
-                if (doc.exists) {
-                    const userData = doc.data();
-                    const userEatOut = userData.eatOut || false;
-
-                    // If user doesn't eat out, exclude not-kosher-dairy restaurants
-                    if (!userEatOut) {
-                        restaurantsToDisplay = allFavoriteRestaurants.filter(restaurant =>
-                            restaurant.type !== 'not-kosher-dairy'
-                        );
-                    }
-
-                    // Then filter based on current user filters
-                    const filteredRestaurants = restaurantsToDisplay.filter(restaurant =>
-                        matchesFilters(restaurant, currentFilters)
-                    );
-
-                    displayRestaurants(filteredRestaurants);
-                    updateResultsCount(filteredRestaurants.length);
-                }
-            })
-            .catch((error) => {
-                console.error('Error loading user settings:', error);
-                // Fallback: just apply standard filters
-                const filteredRestaurants = restaurantsToDisplay.filter(restaurant =>
-                    matchesFilters(restaurant, currentFilters)
-                );
-                displayRestaurants(filteredRestaurants);
-                updateResultsCount(filteredRestaurants.length);
-            });
-    } else {
-        // User not logged in, apply standard filters only
-        const filteredRestaurants = restaurantsToDisplay.filter(restaurant =>
-            matchesFilters(restaurant, currentFilters)
-        );
-        displayRestaurants(filteredRestaurants);
-        updateResultsCount(filteredRestaurants.length);
-    }
+    const filteredRestaurants = allFavoriteRestaurants.filter(restaurant =>
+        matchesFilters(restaurant, currentFilters)
+    );
+    displayRestaurants(filteredRestaurants);
+    updateResultsCount(filteredRestaurants.length);
 }
 
 function displayRestaurants(restaurants) {

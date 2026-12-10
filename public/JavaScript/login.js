@@ -185,7 +185,6 @@ function handleSignup() {
             return db.collection('users').doc(userCredential.user.uid).set({
                 name: name,
                 email: email,
-                eatOut: false, // Default to keeping kosher only
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
         })

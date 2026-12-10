@@ -55,6 +55,16 @@ function ensurePlacesServiceReady() {
             return;
         }
 
+        // The Maps script can finish loading before this file defines its
+        // callback, so the callback never runs. Start the service here instead.
+        if (window.google && google.maps && google.maps.places) {
+            initGooglePlaces();
+            if (placesService) {
+                resolve();
+                return;
+            }
+        }
+
         // Wait for service to be ready
         let attempts = 0;
         const checkInterval = setInterval(() => {
@@ -218,3 +228,8 @@ window.getOpeningHours = getOpeningHours;
 window.getPhotos = getPhotos;
 window.findMenuLink = findMenuLink;
 window.findOrderLink = findOrderLink;
+
+// If Maps already loaded before this file ran, start the service now
+if (window.google && google.maps && google.maps.places && !placesService) {
+    initGooglePlaces();
+}

@@ -229,17 +229,18 @@ async function loadFavoriteRestaurants(uid) {
 async function fetchRestaurantsByIds(ids) {
     const restaurants = [];
     
-    // Firestore 'in' queries support max 10 items, so we need to batch
-    const batchSize = 10;
+    // Firestore 'in' queries support max 30 items, so we need to batch
+    const batchSize = 30;
     for (let i = 0; i < ids.length; i += batchSize) {
         const batch = ids.slice(i, i + batchSize);
         
         const snapshot = await db.collection('restaurants')
             .where(firebase.firestore.FieldPath.documentId(), 'in', batch)
-            .where('live', '==', true)
             .get();
         
         snapshot.forEach(doc => {
+            // Same rule as Explore: show unless explicitly hidden (live === false)
+            if (doc.data().live === false) return;
             restaurants.push({
                 id: doc.id,
                 ...doc.data()

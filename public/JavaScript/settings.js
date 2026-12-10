@@ -69,10 +69,8 @@ async function loadUserSettings(uid, email) {
 
             // Populate settings form
             const profileName = document.getElementById('profileName');
-            const eatOutToggle = document.getElementById('eatOutToggle');
 
             if (profileName) profileName.value = userData.name || '';
-            if (eatOutToggle) eatOutToggle.checked = userData.eatOut || false;
         }
     } catch (error) {
         console.error('Error loading user settings:', error);
@@ -94,7 +92,6 @@ async function saveUserSettings() {
     }
 
     const profileName = document.getElementById('profileName').value.trim();
-    const eatOutToggle = document.getElementById('eatOutToggle').checked;
     const saveBtn = document.getElementById('saveSettingsBtn');
     const savedMsg = document.getElementById('settingsSaved');
 
@@ -111,8 +108,7 @@ async function saveUserSettings() {
     try {
         // Update user document
         await db.collection('users').doc(currentUser.uid).set({
-            name: profileName,
-            eatOut: eatOutToggle
+            name: profileName
         }, { merge: true });
 
         console.log('Settings saved successfully');

@@ -505,7 +505,17 @@ function loadPendingSuggestions() {
         });
 }
 
+// Suggestions loaded on this page, by id (used to pre-fill the approval form)
+const pendingSuggestions = {};
+
+function escapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function createSuggestionCard(id, suggestion) {
+    pendingSuggestions[id] = suggestion;
     const card = document.createElement('div');
     card.className = 'suggestion-card';
     card.id = 'suggestion-' + id;
@@ -519,19 +529,19 @@ function createSuggestionCard(id, suggestion) {
         'Not specified';
 
     card.innerHTML = `
-        <h4>${suggestion.name}</h4>
+        <h4>${escapeHtml(suggestion.name)}</h4>
         <div class="suggestion-details">
-            <p><strong>Location:</strong> ${suggestion.area}</p>
-            ${suggestion.type ? `<p><strong>Type:</strong> ${suggestion.type.charAt(0).toUpperCase() + suggestion.type.slice(1)}</p>` : ''}
-            ${suggestion.price ? `<p><strong>Price:</strong> ${suggestion.price}</p>` : ''}
-            ${suggestion.time ? `<p><strong>Meal Times:</strong> ${timeStr}</p>` : ''}
-            ${suggestion.comments ? `<p><strong>Comments:</strong> ${suggestion.comments}</p>` : ''}
+            <p><strong>Location:</strong> ${escapeHtml(suggestion.area)}</p>
+            ${suggestion.type ? `<p><strong>Type:</strong> ${escapeHtml(suggestion.type.charAt(0).toUpperCase() + suggestion.type.slice(1))}</p>` : ''}
+            ${suggestion.price ? `<p><strong>Price:</strong> ${escapeHtml(suggestion.price)}</p>` : ''}
+            ${suggestion.time ? `<p><strong>Meal Times:</strong> ${escapeHtml(timeStr)}</p>` : ''}
+            ${suggestion.comments ? `<p><strong>Comments:</strong> ${escapeHtml(suggestion.comments)}</p>` : ''}
         </div>
         <div class="suggestion-meta">
-            Submitted by: ${suggestion.submittedByEmail || 'Unknown'} on ${submittedDate}
+            Submitted by: ${escapeHtml(suggestion.submittedByEmail || 'Unknown')} on ${submittedDate}
         </div>
         <div class="suggestion-actions">
-            <button class="btn-approve" onclick="showApprovalForm('${id}', ${JSON.stringify(suggestion).replace(/'/g, "\\'")} )">
+            <button class="btn-approve" onclick="showApprovalForm('${id}')">
                 Approve & Add Details
             </button>
             <button class="btn-reject" onclick="rejectSuggestion('${id}')">
@@ -544,7 +554,7 @@ function createSuggestionCard(id, suggestion) {
     return card;
 }
 
-function showApprovalForm(id, name, area) {
+function showApprovalForm(id) {
     const formContainer = document.getElementById('approval-form-' + id);
 
     formContainer.innerHTML = `
@@ -598,7 +608,17 @@ function showApprovalForm(id, name, area) {
         </form>
     `;
 
+    // Pre-fill with what the person suggested
+    const suggestion = pendingSuggestions[id] || {};
+    if (suggestion.type) document.getElementById('approve-type-' + id).value = suggestion.type;
+    if (suggestion.price) document.getElementById('approve-price-' + id).value = suggestion.price;
+    (suggestion.time || []).forEach(t => {
+        const box = formContainer.querySelector(`input[name="approve-time-${id}"][value="${t}"]`);
+        if (box) box.checked = true;
+    });
+
     formContainer.style.display = 'block';
+    document.getElementById('approve-address-' + id).focus();
 }
 
 function hideApprovalForm(id) {
@@ -632,9 +652,8 @@ function approveSuggestion(event, id) {
     // Get original suggestion data
     db.collection('suggestions').doc(id).get()
         .then((doc) => {
-            if (!doc.exists) {
-                alert('Suggestion not found');
-                return;
+            if (!doc.exists()) {
+                throw new Error('Suggestion not found');
             }
 
             const suggestion = doc.data();

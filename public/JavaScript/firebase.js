@@ -16,8 +16,8 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
-    getFirestore,
-    enableIndexedDbPersistence,
+    initializeFirestore,
+    memoryLocalCache,
     collection,
     doc,
     getDoc,
@@ -31,7 +31,6 @@ import {
     serverTimestamp,
     documentId
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
 
 // Firebase Configuration
 const firebaseConfig = {
@@ -47,8 +46,20 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const authInstance = getAuth(app);
-const dbInstance = getFirestore(app);
-const analytics = getAnalytics(app);
+// Memory cache only: IndexedDB persistence can hang Firestore in Safari
+const dbInstance = initializeFirestore(app, {
+    localCache: memoryLocalCache(),
+    experimentalAutoDetectLongPolling: true
+});
+
+// Analytics is optional. Load it separately so a tracker blocker
+// (Safari, ad blockers) can never stop the rest of the site from loading.
+let analytics = null;
+import("https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js")
+    .then(({ getAnalytics, isSupported }) => isSupported().then(ok => {
+        if (ok) { analytics = getAnalytics(app); window.analytics = analytics; }
+    }))
+    .catch(err => console.warn('Analytics not loaded:', err && err.message));
 
 // Create compatibility wrapper for Auth
 const auth = {
@@ -164,17 +175,5 @@ window.db = db;
 window.firebase = firebase;
 window.app = app;
 window.analytics = analytics;
-
-// Optional: Enable offline persistence for better mobile experience
-enableIndexedDbPersistence(dbInstance)
-    .catch((err) => {
-        if (err.code === 'failed-precondition') {
-            // Multiple tabs open, persistence can only be enabled in one tab at a time
-            console.warn('Persistence failed: Multiple tabs open');
-        } else if (err.code === 'unimplemented') {
-            // The current browser doesn't support persistence
-            console.warn('Persistence not supported by browser');
-        }
-    });
 
 console.log('Firebase initialized successfully');
